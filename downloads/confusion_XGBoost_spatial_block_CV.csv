@@ -1,0 +1,7 @@
+,pred_Vineyard,pred_Other cropland,pred_Trees/orchard,pred_Water,pred_Scrub/barren,pred_Built-up
+ref_Vineyard,2623,793,27,17,60,126
+ref_Other cropland,842,3116,55,7,78,63
+ref_Trees/orchard,52,92,216,37,31,15
+ref_Water,29,26,25,428,2,25
+ref_Scrub/barren,56,33,12,0,304,130
+ref_Built-up,38,72,20,21,94,445

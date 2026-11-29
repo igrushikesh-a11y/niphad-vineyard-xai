@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainable ML for Vineyard Mapping in Niphad Taluka | Sentinel-2</title>
+<meta name="description" content="Interactive companion to the paper: explainable machine learning for vineyard mapping in Niphad taluka, Nashik, India, using multi-temporal Sentinel-2 imagery.">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="top">
+  <a class="brand" href="#overview" aria-label="Back to overview"><span class="dot" aria-hidden="true"></span>Niphad Vineyards</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#problem">Problem</a>
+    <a href="#study">Study area</a>
+    <a href="#method">Method</a>
+    <a href="#accuracy">Accuracy</a>
+    <a href="#results">Results</a>
+    <a href="#shap">Explainability</a>
+    <a href="#change">Change</a>
+    <a href="#explorer">Map explorer</a>
+    <a href="#limits">Limitations</a>
+    <a href="#downloads">Downloads</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- OVERVIEW -->
+<section id="overview" class="hero">
+  <div class="wrap">
+    <p class="kicker">MLHMI 2027 · Special session on ML and GIS for agriculture</p>
+    <h1>Explainable machine learning for vineyard mapping in Niphad taluka, India, using multi-temporal Sentinel-2 imagery</h1>
+    <p class="authors">Rushikesh Satish Thakare · Dr. Shreya Banerjee<br><span>Department of Architecture and Regional Planning, Indian Institute of Technology Kharagpur</span></p>
+    <div class="stats" id="heroStats" aria-live="polite"></div>
+    <div class="hero-actions">
+      <a class="btn primary" href="#explorer">Open the map explorer</a>
+      <a class="btn" href="downloads/Niphad_Vineyard_Paper.pdf" download>Download the paper (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">1 · Introduction</p>
+      <h2>Grapes earn a lot and are hit hard by weather, but nobody maps them</h2>
+      <p>Nashik grows about 73% of Maharashtra's grapes and sends 82% of its grape exports. Out-of-season rain and hail in 2023–2025 damaged thousands of hectares, and losses are still counted by hand in the field. There is no up-to-date vineyard map at taluka scale.</p>
+    </div>
+    <ul class="facts" aria-label="Key facts">
+      <li><b>69.24%</b><span>Maharashtra's share of India's grape production, 2024-25 (APEDA)</span></li>
+      <li><b>~73% / 82%</b><span>Nashik's share of Maharashtra's grape production and exports</span></li>
+      <li><b>~22,000 ha</b><span>reported vineyard area in Niphad, the largest grape taluka</span></li>
+      <li><b>May–Oct 2025</b><span>prolonged rain during the grape season studied here</span></li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <h3 class="small-h">What this study adds</h3>
+    <ol class="contrib">
+      <li><b>A vineyard map</b> for a whole taluka (104,786 ha), for three seasons.</li>
+      <li><b>Honest testing</b>: whole areas are held out during testing, and the inflation from random testing is measured.</li>
+      <li><b>Explanation</b> of what the model looks at, using SHAP.</li>
+      <li><b>Vine health</b> in the 2025-26 rainy season compared with two earlier seasons.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- STUDY AREA -->
+<section id="study" class="alt">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">2 · Study area and data</p>
+      <h2>Niphad taluka, Nashik district</h2>
+      <p>1,048 km² on the Godavari plain, the core of Nashik's grape belt. I used Sentinel-2 surface reflectance at 10 m: <b>8 cloud-free dates per season</b> (October to May) in three seasons.</p>
+      <div class="table-wrap"><table class="mini" id="sceneTable"><caption>Sentinel-2 dates used (tiles 43QCC, 43QDC)</caption></table></div>
+    </div>
+    <figure>
+      <img src="img/layout01.jpg" alt="Map of Niphad taluka with 24 randomly placed sampling windows and an inset showing its location in Nashik district" loading="lazy" width="1800" height="1272">
+      <figcaption>Study area and the 24 random 1.5 km sampling windows used for labelling.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method">
+  <div class="wrap">
+    <p class="kicker">3 · Methodology</p>
+    <h2>From satellite images to an explained map</h2>
+    <figure class="wide">
+      <img src="img/framework.jpg" alt="Methodology framework in four stages: data acquisition and pre-processing, reference data, features and modelling, outputs and interpretation" loading="lazy" width="1800" height="915">
+      <figcaption>Methodology framework (drawn in Figma).</figcaption>
+    </figure>
+    <div class="steps">
+      <div class="step"><span>1</span><h3>Images</h3><p>8 dates × 6 bands (blue, green, red, red edge, NIR, SWIR). Clouds masked with the scene classification layer.</p></div>
+      <div class="step"><span>2</span><h3>Labels</h3><p>443 polygons hand-labelled on 0.34–0.46 m imagery in 24 random windows → 10,010 training pixels, 6 classes.</p></div>
+      <div class="step"><span>3</span><h3>Features</h3><p>4 indices (NDVI, NDRE, NDWI, NDMI) + 6 bands, for each of 8 months, plus 8 seasonal metrics = <b>88 features</b>.</p></div>
+      <div class="step"><span>4</span><h3>Models</h3><p>Random Forest (500 trees) and XGBoost (400 rounds). Tested by holding out whole windows (spatial block CV).</p></div>
+      <div class="step"><span>5</span><h3>Correct &amp; explain</h3><p>2020-21 images were matched to the newer images using stable surfaces (PIF). SHAP shows which months and bands drive the model.</p></div>
+    </div>
+    <details class="more">
+      <summary>Why the 2020-21 images needed correcting</summary>
+      <div class="two">
+        <p>The 2020-21 images used an older ESA processing baseline (02.12). Without correction, built-up land doubled to 18,220 ha. I fitted gain/offset lines on stable roofs, rock and water (quantile matching, R² ≥ 0.97), and built-up returned to 9,674 ha.</p>
+        <img src="img/pif.jpg" alt="Quantile plot and histograms showing February blue-band values of stable pixels before and after normalisation" loading="lazy" width="1400" height="560">
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ACCURACY -->
+<section id="accuracy" class="alt">
+  <div class="wrap">
+    <p class="kicker">4 · Accuracy</p>
+    <h2>Random testing overstates accuracy by about 24 points</h2>
+    <p class="lead">Neighbouring pixels are almost identical, so testing on random pixels is too easy. When whole windows are held out, the scores drop to realistic levels. XGBoost was slightly better than Random Forest, so it became the final model.</p>
+    <div class="grid2">
+      <div class="card"><h3>Overall accuracy and vineyard F1</h3><div class="chart-box"><canvas id="chAcc" role="img" aria-label="Bar chart comparing overall accuracy and vineyard F1 for both models under spatial and random cross-validation"></canvas></div><button class="dl" data-chart="chAcc">Download PNG</button></div>
+      <div class="card">
+        <h3>Confusion matrix</h3>
+        <div class="seg" role="group" aria-label="Choose model and validation">
+          <button data-cm="xgb_spatial" aria-pressed="true">XGBoost · spatial</button>
+          <button data-cm="rf_spatial" aria-pressed="false">RF · spatial</button>
+          <button data-cm="xgb_random" aria-pressed="false">XGBoost · random</button>
+          <button data-cm="rf_random" aria-pressed="false">RF · random</button>
+        </div>
+        <div class="table-wrap"><table class="cm" id="cmTable"></table></div>
+        <p class="note" id="cmNote"></p>
+      </div>
+    </div>
+    <div class="card"><h3>F1-score per class (spatial CV)</h3><div class="chart-box short"><canvas id="chF1" role="img" aria-label="Bar chart of F1 score per class for XGBoost and Random Forest under spatial cross-validation"></canvas></div><button class="dl" data-chart="chF1">Download PNG</button></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="wrap">
+    <p class="kicker">5 · Results</p>
+    <h2>26,519 ha of vineyards in 2025-26</h2>
+    <p class="lead">Vineyards cover a quarter of the taluka and are concentrated in the north and north-west. The mapped area is about 20% above the reported ~22,000 ha. Most of the difference comes from other cropland being labelled as vineyard.</p>
+    <div class="grid2">
+      <figure class="card flat">
+        <img src="img/layout02.jpg" alt="Land cover map of Niphad 2025-26 with six classes; vineyards in magenta concentrated in the north-west" loading="lazy" width="1800" height="1272">
+        <figcaption>Land cover 2025-26 (QGIS layout).</figcaption>
+      </figure>
+      <figure class="card flat">
+        <img src="img/layout03.jpg" alt="Hexagon map of vineyard share per 1 km hexagon; darkest teal hexagons above 60 percent in the north" loading="lazy" width="1800" height="1272">
+        <figcaption>Vineyard share per 1 km hexagon, 2025-26.</figcaption>
+      </figure>
+    </div>
+    <div class="card"><h3>Area by class and season (ha)</h3>
+      <label class="inline"><input type="checkbox" id="showRaw"> Also show the uncorrected 2020-21 result</label>
+      <div class="chart-box"><canvas id="chArea" role="img" aria-label="Grouped bar chart of area in hectares by land cover class for each season"></canvas></div><button class="dl" data-chart="chArea">Download PNG</button></div>
+  </div>
+</section>
+
+<!-- SHAP -->
+<section id="shap" class="alt">
+  <div class="wrap">
+    <p class="kicker">6 · Explainability</p>
+    <h2>The model looks at the pruning months and leaf water</h2>
+    <p class="lead">SHAP shares each prediction fairly among the 88 features. For vineyards, <b>May and October</b> matter most. These come just after the April and October prunings, when vine canopies change suddenly. The <b>SWIR and NDMI</b> leaf-water signals lead.</p>
+    <div class="grid2">
+      <div class="card"><h3>Importance by month</h3><div class="chart-box short"><canvas id="chShapM" role="img" aria-label="Bar chart of summed mean absolute SHAP value by month, highest in May and October"></canvas></div><button class="dl" data-chart="chShapM">Download PNG</button></div>
+      <div class="card"><h3>Importance by band / index</h3><div class="chart-box short"><canvas id="chShapI" role="img" aria-label="Bar chart of summed mean absolute SHAP value by band or index, highest for SWIR B11"></canvas></div><button class="dl" data-chart="chShapI">Download PNG</button></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Top 15 features</h3><div class="chart-box tall"><canvas id="chShapT" role="img" aria-label="Horizontal bar chart of the 15 most important features; NDMI in October is first"></canvas></div><button class="dl" data-chart="chShapT">Download PNG</button></div>
+      <figure class="card flat">
+        <img src="img/shap_beeswarm.jpg" alt="SHAP beeswarm plot for the vineyard class showing the distribution of SHAP values for the top features" loading="lazy" width="1200" height="1028">
+        <figcaption>Each dot is a pixel; colour shows the feature value.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- CHANGE -->
+<section id="change">
+  <div class="wrap">
+    <p class="kicker">7 · Change and canopy condition</p>
+    <h2>Same area, weaker canopy in 2025-26</h2>
+    <p class="lead">The net vineyard area hardly changed (−58 ha). But about 14,000 ha switched in each direction, which is mostly map error, so the change map is indicative only. On stable vineyard pixels, the vines were <b>less green from October to March</b> in the 2025-26 rainy season.</p>
+    <div class="grid2">
+      <div class="card"><h3>Median NDVI of stable vineyards (12,405 ha)</h3>
+        <div class="seg" role="group" aria-label="Show interquartile band">
+          <button id="bandBtn" aria-pressed="true">Show 25–75% band</button>
+        </div>
+        <div class="chart-box"><canvas id="chNdvi" role="img" aria-label="Line chart of median NDVI by month for three seasons; 2025-26 lowest from October to March"></canvas></div><button class="dl" data-chart="chNdvi">Download PNG</button></div>
+      <div class="card"><h3>Vineyard change (ha)</h3>
+        <div class="seg" role="group" aria-label="Choose period">
+          <button data-chg="2020_21->2025_26" aria-pressed="true">2020-21 → 2025-26</button>
+          <button data-chg="2023_24->2025_26" aria-pressed="false">2023-24 → 2025-26</button>
+        </div>
+        <div class="chart-box"><canvas id="chChg" role="img" aria-label="Bar chart of stable, lost and gained vineyard area"></canvas></div><button class="dl" data-chart="chChg">Download PNG</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORER -->
+<section id="explorer" class="alt explorer-sec">
+  <div class="wrap">
+    <p class="kicker">8 · Map explorer</p>
+    <h2>Explore the maps</h2>
+    <p class="lead">Switch layers on and off, change their opacity and click anywhere to see the class in every season. Drag the swipe bar to compare seasons.</p>
+    <div class="presets" role="group" aria-label="Map presets">
+      <button data-preset="lulc">Land cover 2025-26</button>
+      <button data-preset="hot">Vineyard hotspots</button>
+      <button data-preset="change">Change 2020→25</button>
+      <button data-preset="sampling">Sampling design</button>
+      <button data-preset="pif">Before / after correction</button>
+    </div>
+  </div>
+  <div class="explorer">
+    <aside class="panel" id="panel" aria-label="Layer controls">
+      <button class="panel-toggle" id="panelToggle" aria-expanded="true" aria-controls="panelBody">Layers</button>
+      <div id="panelBody">
+        <div class="ctrl">
+          <label for="season">Season: <b id="seasonLbl">2025-26</b></label>
+          <input type="range" id="season" min="0" max="2" step="1" value="2" aria-valuetext="2025-26">
+          <div class="ticks" aria-hidden="true"><span>2020-21</span><span>2023-24</span><span>2025-26</span></div>
+        </div>
+        <div class="ctrl">
+          <label class="inline"><input type="checkbox" id="swipeOn"> Swipe compare</label>
+          <div id="swipeOpts" class="swipe-opts" hidden>
+            <label>Left <select id="swL"><option value="lulc_2020">LULC 2020-21</option><option value="lulc_2023">LULC 2023-24</option><option value="lulc_2025">LULC 2025-26</option><option value="lulc_2020raw">LULC 2020-21 (uncorrected)</option></select></label>
+            <label>Right <select id="swR"><option value="lulc_2020">LULC 2020-21</option><option value="lulc_2023">LULC 2023-24</option><option value="lulc_2025" selected>LULC 2025-26</option><option value="lulc_2020raw">LULC 2020-21 (uncorrected)</option></select></label>
+          </div>
+        </div>
+        <div id="layerList"></div>
+        <div class="ctrl">
+          <label for="hexMin">Highlight hexagons with vineyard share ≥ <b id="hexMinLbl">0</b>%</label>
+          <input type="range" id="hexMin" min="0" max="80" step="5" value="0">
+          <p class="note" id="hexCount"></p>
+        </div>
+      </div>
+    </aside>
+    <div class="mapwrap">
+      <div id="map" role="application" aria-label="Interactive map of Niphad taluka. Click to identify land cover."></div>
+      <div id="swipe" class="swipe" hidden><div class="swipe-line"></div><button class="swipe-handle" id="swipeHandle" aria-label="Swipe divider, use left and right arrow keys">⇆</button><span class="sw-lbl l" id="swLblL"></span><span class="sw-lbl r" id="swLblR"></span></div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <div class="offline-note" id="offlineNote" hidden>Offline: basemap hidden; study-area boundary shown.</div>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITS -->
+<section id="limits">
+  <div class="wrap two">
+    <div>
+      <p class="kicker">9 · Discussion</p>
+      <h2>Limitations and next steps</h2>
+      <ul class="plain">
+        <li>Labels come from interpreting very-high-resolution imagery, not from field visits.</li>
+        <li>2020-21 cannot be validated directly; change maps are indicative only.</li>
+        <li>Vineyards and other cropland are confused (F1 0.72); the area is ~20% above the reported figure.</li>
+        <li>The NDVI drop matches the rain damage in timing, but that is a correlation, not proof.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="small-h">Next</h3>
+      <ul class="plain">
+        <li>Field GPS samples and the agriculture department's crop-loss (panchnama) records.</li>
+        <li>Sentinel-1 radar, which can see through monsoon clouds.</li>
+        <li>Field-boundary (object-based) post-processing.</li>
+        <li>Area estimation with an accuracy-assessment sample (Olofsson et al., 2014).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOADS -->
+<section id="downloads" class="alt">
+  <div class="wrap">
+    <p class="kicker">10 · Data and downloads</p>
+    <h2>Downloads</h2>
+    <ul class="downloads" id="dlList"></ul>
+    <p class="note">Basemap © Esri (Light Gray Canvas), shown only when online. Sentinel-2 data: Copernicus / ESA via Microsoft Planetary Computer. Built with Leaflet 1.9.4 and Chart.js 4.4.7, bundled locally.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 Rushikesh Satish Thakare &amp; Shreya Banerjee · IIT Kharagpur · <a href="#top">Back to top</a></div></footer>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/chart.umd.min.js"></script>
+<script src="data/data.js"></script>
+<script src="data/vectors.js"></script>
+<script src="js/app.js"></script>
+<script src="js/map.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+ "2020_21->2025_26": {
+  "Stable non-vineyard": 64094.0,
+  "Vineyard lost": 14172.4,
+  "Vineyard gained": 14114.4,
+  "Stable vineyard": 12405.0
+ },
+ "2023_24->2025_26": {
+  "Stable non-vineyard": 65004.6,
+  "Vineyard lost": 13261.8,
+  "Vineyard gained": 11483.2,
+  "Stable vineyard": 15036.2
+ }
+}
